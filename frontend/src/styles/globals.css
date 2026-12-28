@@ -1,0 +1,174 @@
+/*
+ * Global base styles and shared utilities for TrustBridge.
+ * Tokens live in ./theme.css. In this file, read theme-aware colours through the --tb-* variables
+ * so that nested data-theme sections resolve correctly.
+ */
+
+/* `dark:` utilities follow the data-theme scope instead of the OS setting. Prefer the semantic
+   colour roles, which switch automatically; use dark: only for one-off adjustments. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Hover and pressed styles only while a control is usable: skips `disabled` and
+   aria-disabled="true" (e.g. a loading button). Usage: interactive:hover:bg-primary-hover */
+@custom-variant interactive (&:not(:disabled, [aria-disabled="true"]));
+
+/* A system font resized to Inter's metrics, shown until Inter loads. Text then wraps the same way
+   before and after the swap, so the page does not reflow. That reflow is more than a visual jump:
+   arriving during the browser's scroll to a #section, it can leave the page past its target. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("Helvetica"), local("Roboto");
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100svh;
+    background-color: var(--tb-canvas);
+    color: var(--tb-fg);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  /* A themed section re-applies its own text colour; its background stays opt-in (bg-canvas). */
+  [data-theme] {
+    color: var(--tb-fg);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-teal-200);
+    color: var(--color-navy-900);
+  }
+
+  /* One visible focus indicator for every focusable element, shown for keyboard focus only.
+     An outline (not a box-shadow) stays visible in Windows forced-colours mode. */
+  :focus-visible {
+    outline: 2px solid var(--tb-ring);
+    outline-offset: 2px;
+  }
+
+  /* Tailwind v4 resets buttons to the default cursor. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* Smooth in-page anchor scrolling, only on pages that opt in with a data-smooth-scroll element
+     and only when motion is allowed. PublicLayout suspends it during route changes, so those
+     still jump straight to their position. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:has([data-smooth-scroll]) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Lock page scroll while a modal <dialog> is open. */
+  html:has(dialog[open]:modal) {
+    overflow: hidden;
+  }
+
+  /* Honour the OS "reduce motion" setting for CSS animations and transitions. Elements marked
+     data-motion="essential" (loading spinners) keep animating because they convey state. */
+  @media (prefers-reduced-motion: reduce) {
+    *:not([data-motion="essential"]),
+    *:not([data-motion="essential"])::before,
+    *:not([data-motion="essential"])::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* Forced-colours mode strips the fills and shadows that mark a selected tab, leaving it
+     identical to the others. A focused tab already shows the focus ring, and only the selected
+     tab can take focus, so that state needs no second outline. */
+  @media (forced-colors: active) {
+    [role="tab"][aria-selected="true"]:not(:focus-visible) {
+      outline: 3px solid Highlight;
+      outline-offset: -3px;
+    }
+  }
+}
+
+/* Centered page column with responsive side padding. */
+@layer components {
+  /* Main navigation indicator: a line that draws in on hover and focus, and marks the homepage
+     section in view (see useSectionSpy). CSS only, so the header carries no scroll state. */
+  @media (min-width: 64rem) {
+    header nav[aria-label="Main"] a {
+      position: relative;
+    }
+
+    header nav[aria-label="Main"] a::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0.75rem;
+      bottom: 0.1875rem;
+      height: 2px;
+      border-radius: 1px;
+      background: var(--color-accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--duration-slow) var(--ease-emphasized);
+    }
+
+    header nav[aria-label="Main"] a:hover::after,
+    header nav[aria-label="Main"] a:focus-visible::after,
+    html[data-home-section="features"] header nav[aria-label="Main"] a[href$="#features"]::after,
+    html[data-home-section="how-it-works"] header nav[aria-label="Main"] a[href$="#how-it-works"]::after,
+    html[data-home-section="security"] header nav[aria-label="Main"] a[href$="#security"]::after {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Pointer-following tilt, driven by HoverDepth. No transform at rest, so a card that was never
+     hovered has no stacking context or compositor layer of its own. */
+  .hover-depth[data-depth="on"] {
+    transform: perspective(56rem) rotateX(var(--depth-y, 0deg)) rotateY(var(--depth-x, 0deg));
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+}
+
+@utility page-container {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+/* The standard focus ring, for elements that show focus on behalf of another element:
+   e.g. focus-within:focus-ring on a wrapper, group-focus-visible:focus-ring on a child. */
+@utility focus-ring {
+  outline: 2px solid var(--tb-ring);
+  outline-offset: 2px;
+}

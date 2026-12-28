@@ -1,0 +1,362 @@
+/*
+ * TrustBridge design tokens (Tailwind CSS v4).
+ *
+ * Two layers:
+ *   1. Brand palette and scales (@theme)        -> navy-*, teal-*, off-white, text-h1, rounded-card ...
+ *   2. Semantic, theme-aware roles (@theme inline) -> bg-canvas, text-fg, bg-primary, text-danger-fg ...
+ *
+ * Components use the semantic roles, so the same markup works in light sections and in
+ * sections marked data-theme="dark" (for example the navy hero behind the 3D scene).
+ *
+ * Semantic naming:
+ *   <role>             fill colour (bg-primary, bg-accent, bg-destructive)
+ *   <role>-hover/-active  interaction state fills
+ *   on-<role>          text and icons placed on that fill (text-on-primary)
+ *   <role>-fg          text and icons in that role on normal or soft surfaces (text-danger-fg, text-accent-fg)
+ *   <role>-soft        tinted background (bg-success-soft)
+ *   <role>-border      border that pairs with the soft background
+ *
+ * Every text pair below meets WCAG 2.2 AA (4.5:1), and form-control borders and the focus ring
+ * meet 3:1, in both themes. Re-check contrast before changing a value.
+ *
+ * JavaScript consumers (Three.js, Framer Motion, matchMedia) read the mirror in ./tokens.js.
+ * Keep the two files in sync.
+ */
+
+@theme {
+  /* ---------------------------------------------------------------- Brand palette */
+
+  /* Navy: primary brand colour. 900 is the approved brand navy. */
+  --color-navy-50: #f1f4f9;
+  --color-navy-100: #e3e8f1;
+  --color-navy-200: #c8d1e1;
+  --color-navy-300: #a1b0ca;
+  --color-navy-400: #7488ab;
+  --color-navy-500: #54698f;
+  --color-navy-600: #3f5175;
+  --color-navy-700: #2c3b5a;
+  --color-navy-800: #1b2843;
+  --color-navy-900: #101b32;
+  --color-navy-950: #0a1122;
+
+  /* Teal: brand accent. 400 is the approved brand teal. Replaces Tailwind's default teal scale
+     so that teal-400 is exactly the brand colour. */
+  --color-teal-50: #f0fdfa;
+  --color-teal-100: #ccfbf1;
+  --color-teal-200: #99f6e4;
+  --color-teal-300: #5eead4;
+  --color-teal-400: #2dd4bf;
+  --color-teal-500: #14b8a6;
+  --color-teal-600: #0d9488;
+  --color-teal-700: #0f766e;
+  --color-teal-800: #115e59;
+  --color-teal-900: #134e4a;
+  --color-teal-950: #042f2e;
+
+  /* Off-white: approved light surface colour. */
+  --color-off-white: #f8fafc;
+
+  /* ---------------------------------------------------------------- Typography */
+
+  --font-sans:
+    "Inter Variable", "Inter", "Inter Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+
+  /* Semantic type scale. Each utility sets size, line height, tracking and weight together,
+     e.g. <h1 class="text-h1">. Display and heading sizes scale fluidly between mobile and desktop;
+     the rem component keeps them responsive to browser zoom. Tailwind's text-xs ... text-9xl
+     remain available for one-off cases. */
+  --text-display: clamp(2.5rem, 1.85rem + 2.8vw, 4.5rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.035em;
+  --text-display--font-weight: 700;
+
+  --text-h1: clamp(2rem, 1.65rem + 1.5vw, 3rem);
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.03em;
+  --text-h1--font-weight: 700;
+
+  --text-h2: clamp(1.625rem, 1.4rem + 0.95vw, 2.25rem);
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: -0.025em;
+  --text-h2--font-weight: 600;
+
+  --text-h3: clamp(1.25rem, 1.16rem + 0.4vw, 1.5rem);
+  --text-h3--line-height: 1.3;
+  --text-h3--letter-spacing: -0.02em;
+  --text-h3--font-weight: 600;
+
+  --text-h4: 1.125rem;
+  --text-h4--line-height: 1.4;
+  --text-h4--letter-spacing: -0.01em;
+  --text-h4--font-weight: 600;
+
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.65;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.5;
+
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+  --text-caption--letter-spacing: 0.01em;
+
+  /* Eyebrow label above headings; pair with the `uppercase` utility. */
+  --text-overline: 0.75rem;
+  --text-overline--line-height: 1.3;
+  --text-overline--letter-spacing: 0.08em;
+  --text-overline--font-weight: 600;
+
+  /* Weights (Inter Variable supports 100-900): font-normal 400 body, font-medium 500 labels and
+     controls, font-semibold 600 headings h2-h4, font-bold 700 display and h1. Tailwind defaults. */
+
+  /* ---------------------------------------------------------------- Breakpoints (mobile first) */
+
+  --breakpoint-xs: 30rem; /* 480px, large phones */
+  --breakpoint-sm: 40rem; /* 640px */
+  --breakpoint-md: 48rem; /* 768px, tablets */
+  --breakpoint-lg: 64rem; /* 1024px, laptops */
+  --breakpoint-xl: 80rem; /* 1280px */
+  --breakpoint-2xl: 96rem; /* 1536px */
+
+  /* ---------------------------------------------------------------- Spacing and layout */
+
+  /* 4px grid: p-1 = 4px, p-4 = 16px, p-6 = 24px ... */
+  --spacing: 0.25rem;
+  /* Horizontal page padding: 16px on phones, 32px on wide screens (px-gutter). */
+  --spacing-gutter: clamp(1rem, 0.6rem + 1.8vw, 2rem);
+  /* Vertical rhythm between page sections (py-section). */
+  --spacing-section: clamp(4rem, 2.8rem + 5vw, 7.5rem);
+  /* Readable page width (max-w-page). */
+  --container-page: 76rem;
+
+  /* ---------------------------------------------------------------- Radius */
+
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+  /* Semantic aliases used by the UI components. */
+  --radius-control: 0.5rem; /* buttons, inputs */
+  --radius-card: 0.75rem; /* cards, alerts */
+  --radius-dialog: 1rem; /* dialogs, large panels */
+
+  /* ---------------------------------------------------------------- Shadows (navy-tinted) */
+
+  --shadow-xs: 0 1px 2px 0 rgb(16 27 50 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(16 27 50 / 0.08), 0 1px 2px -1px rgb(16 27 50 / 0.06);
+  --shadow-md: 0 4px 12px -2px rgb(16 27 50 / 0.1), 0 2px 4px -2px rgb(16 27 50 / 0.06);
+  --shadow-lg: 0 12px 24px -6px rgb(16 27 50 / 0.14), 0 4px 8px -4px rgb(16 27 50 / 0.08);
+  --shadow-xl: 0 24px 48px -12px rgb(16 27 50 / 0.24);
+  /* Teal halo for featured elements on dark surfaces. */
+  --shadow-glow: 0 0 0 1px rgb(45 212 191 / 0.3), 0 8px 32px -6px rgb(45 212 191 / 0.4);
+
+  /* ---------------------------------------------------------------- Motion */
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Semantic roles resolve per element through the --tb-* variables below, so a nested
+   data-theme="dark" (or "light") section switches every component inside it. */
+@theme inline {
+  --color-canvas: var(--tb-canvas);
+  --color-surface: var(--tb-surface);
+  --color-surface-muted: var(--tb-surface-muted);
+  --color-field: var(--tb-field);
+  --color-overlay: var(--tb-overlay);
+
+  --color-fg: var(--tb-fg);
+  --color-fg-muted: var(--tb-fg-muted);
+  --color-fg-subtle: var(--tb-fg-subtle);
+
+  --color-border: var(--tb-border);
+  --color-border-strong: var(--tb-border-strong);
+  --color-ring: var(--tb-ring);
+
+  --color-primary: var(--tb-primary);
+  --color-primary-hover: var(--tb-primary-hover);
+  --color-primary-active: var(--tb-primary-active);
+  --color-on-primary: var(--tb-on-primary);
+
+  --color-secondary: var(--tb-secondary);
+  --color-secondary-hover: var(--tb-secondary-hover);
+  --color-secondary-active: var(--tb-secondary-active);
+  --color-on-secondary: var(--tb-on-secondary);
+
+  --color-accent: var(--tb-accent);
+  --color-accent-hover: var(--tb-accent-hover);
+  --color-accent-active: var(--tb-accent-active);
+  --color-on-accent: var(--tb-on-accent);
+  --color-accent-fg: var(--tb-accent-fg);
+  --color-accent-soft: var(--tb-accent-soft);
+  --color-accent-border: var(--tb-accent-border);
+
+  --color-destructive: var(--tb-destructive);
+  --color-destructive-hover: var(--tb-destructive-hover);
+  --color-destructive-active: var(--tb-destructive-active);
+  --color-on-destructive: var(--tb-on-destructive);
+
+  --color-success: var(--tb-success);
+  --color-success-fg: var(--tb-success-fg);
+  --color-success-soft: var(--tb-success-soft);
+  --color-success-border: var(--tb-success-border);
+
+  --color-warning: var(--tb-warning);
+  --color-warning-fg: var(--tb-warning-fg);
+  --color-warning-soft: var(--tb-warning-soft);
+  --color-warning-border: var(--tb-warning-border);
+
+  --color-danger: var(--tb-danger);
+  --color-danger-fg: var(--tb-danger-fg);
+  --color-danger-soft: var(--tb-danger-soft);
+  --color-danger-border: var(--tb-danger-border);
+
+  --color-info: var(--tb-info);
+  --color-info-fg: var(--tb-info-fg);
+  --color-info-soft: var(--tb-info-soft);
+  --color-info-border: var(--tb-info-border);
+}
+
+/* Light theme (default). */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --tb-canvas: var(--color-off-white);
+  --tb-surface: #ffffff;
+  --tb-surface-muted: var(--color-navy-50);
+  --tb-field: #ffffff;
+  --tb-overlay: rgb(10 17 34 / 0.6);
+
+  --tb-fg: var(--color-navy-900);
+  --tb-fg-muted: var(--color-navy-600);
+  --tb-fg-subtle: var(--color-navy-500);
+
+  --tb-border: var(--color-navy-100);
+  --tb-border-strong: var(--color-navy-400);
+  --tb-ring: var(--color-teal-600);
+
+  --tb-primary: var(--color-navy-900);
+  --tb-primary-hover: var(--color-navy-800);
+  --tb-primary-active: var(--color-navy-950);
+  --tb-on-primary: var(--color-off-white);
+
+  --tb-secondary: var(--color-navy-100);
+  --tb-secondary-hover: var(--color-navy-200);
+  --tb-secondary-active: var(--color-navy-300);
+  --tb-on-secondary: var(--color-navy-900);
+
+  --tb-accent: var(--color-teal-400);
+  --tb-accent-hover: var(--color-teal-300);
+  --tb-accent-active: var(--color-teal-500);
+  --tb-on-accent: var(--color-navy-900);
+  --tb-accent-fg: var(--color-teal-700);
+  --tb-accent-soft: var(--color-teal-50);
+  --tb-accent-border: var(--color-teal-200);
+
+  --tb-destructive: #dc2626;
+  --tb-destructive-hover: #b91c1c;
+  --tb-destructive-active: #991b1b;
+  --tb-on-destructive: #ffffff;
+
+  --tb-success: #16a34a;
+  --tb-success-fg: #166534;
+  --tb-success-soft: #f0fdf4;
+  --tb-success-border: #bbf7d0;
+
+  --tb-warning: #d97706;
+  --tb-warning-fg: #92400e;
+  --tb-warning-soft: #fffbeb;
+  --tb-warning-border: #fde68a;
+
+  --tb-danger: #dc2626;
+  --tb-danger-fg: #b91c1c;
+  --tb-danger-soft: #fef2f2;
+  --tb-danger-border: #fecaca;
+
+  --tb-info: #2563eb;
+  --tb-info-fg: #1e40af;
+  --tb-info-soft: #eff6ff;
+  --tb-info-border: #bfdbfe;
+}
+
+/* Dark theme: navy surfaces. Apply data-theme="dark" to <html> or to any section. */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --tb-canvas: var(--color-navy-900);
+  --tb-surface: var(--color-navy-800);
+  --tb-surface-muted: var(--color-navy-950);
+  --tb-field: var(--color-navy-950);
+  --tb-overlay: rgb(5 9 18 / 0.72);
+
+  --tb-fg: var(--color-off-white);
+  --tb-fg-muted: var(--color-navy-200);
+  --tb-fg-subtle: var(--color-navy-300);
+
+  --tb-border: var(--color-navy-700);
+  --tb-border-strong: var(--color-navy-400);
+  --tb-ring: var(--color-teal-400);
+
+  --tb-primary: var(--color-teal-400);
+  --tb-primary-hover: var(--color-teal-300);
+  --tb-primary-active: var(--color-teal-500);
+  --tb-on-primary: var(--color-navy-900);
+
+  --tb-secondary: var(--color-navy-700);
+  --tb-secondary-hover: var(--color-navy-600);
+  --tb-secondary-active: var(--color-navy-500);
+  --tb-on-secondary: var(--color-off-white);
+
+  --tb-accent: var(--color-teal-400);
+  --tb-accent-hover: var(--color-teal-300);
+  --tb-accent-active: var(--color-teal-500);
+  --tb-on-accent: var(--color-navy-900);
+  --tb-accent-fg: var(--color-teal-300);
+  --tb-accent-soft: rgb(45 212 191 / 0.12);
+  --tb-accent-border: rgb(45 212 191 / 0.3);
+
+  --tb-destructive: #dc2626;
+  --tb-destructive-hover: #b91c1c;
+  --tb-destructive-active: #991b1b;
+  --tb-on-destructive: #ffffff;
+
+  --tb-success: #4ade80;
+  --tb-success-fg: #86efac;
+  --tb-success-soft: rgb(34 197 94 / 0.12);
+  --tb-success-border: rgb(34 197 94 / 0.3);
+
+  --tb-warning: #fbbf24;
+  --tb-warning-fg: #fcd34d;
+  --tb-warning-soft: rgb(245 158 11 / 0.12);
+  --tb-warning-border: rgb(245 158 11 / 0.3);
+
+  --tb-danger: #f87171;
+  --tb-danger-fg: #fca5a5;
+  --tb-danger-soft: rgb(239 68 68 / 0.12);
+  --tb-danger-border: rgb(239 68 68 / 0.3);
+
+  --tb-info: #60a5fa;
+  --tb-info-fg: #93c5fd;
+  --tb-info-soft: rgb(59 130 246 / 0.14);
+  --tb-info-border: rgb(59 130 246 / 0.3);
+}
+
+/* Durations for CSS transitions, e.g. duration-(--duration-base). Mirrored in tokens.js. */
+:root {
+  --duration-instant: 80ms;
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --duration-slower: 480ms;
+}
